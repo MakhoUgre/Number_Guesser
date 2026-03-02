@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guesser - როგორ ვითამაშოთ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h2 { color: #4a00e0; margin-top: 0; }
+
+        /* ინსტრუქციის სტილი */
+        .instructions {
+            text-align: left;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            border-left: 5px solid #764ba2;
+        }
+
+        .instructions h3 { margin-top: 0; font-size: 1.1em; color: #764ba2; }
+        .instructions ul { padding-left: 20px; }
+        .instructions li { margin-bottom: 5px; }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus { border-color: #764ba2; }
+
+        button {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:hover { background: #667eea; }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            min-height: 1.5em;
+        }
+
+        #stats { color: #666; font-size: 0.95em; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎮 რიცხვის გამოცნობა</h2>
+
+    <div class="instructions">
+        <h3>როგორ ვითამაშოთ?</h3>
+        <ul>
+            <li><strong>აირჩიეთ დიაპაზონი:</strong> ჩაწერეთ მაქსიმალური რიცხვი.</li>
+            <li><strong>გამოიცანით:</strong> ჩაწერეთ ვარაუდი და დააჭირეთ <b>Enter</b>-ს.</li>
+            <li><strong>მინიშნებები:</strong> დააკვირდით ისრებს (↑ ნაკლებია, ↓ მეტია).</li>
+            <li><strong>მოიგეთ:</strong> იპოვეთ სწორი რიცხვი მინიმალური მცდელობით!</li>
+        </ul>
+    </div>
+
+    <p id="message" style="font-weight: bold;">შეიყვანეთ მაქსიმალური ზღვარი:</p>
+    
+    <input type="number" id="userInput" autofocus placeholder="მაგ: 100">
+    <br>
+    <button onclick="handleGame()" id="submitBtn">დადასტურება</button>
+    
+    <p id="result"></p>
+    <div id="stats"></div>
+</div>
+
+<script>
+    let randomNumber;
+    let guesses = 0;
+    let maxRange;
+    let gameStarted = false;
+
+    const inputField = document.getElementById('userInput');
+    const resultDisplay = document.getElementById('result');
+    const messageDisplay = document.getElementById('message');
+    const statsDisplay = document.getElementById('stats');
+
+    // კლავიატურის Enter-ის მოსმენა
+    inputField.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            handleGame();
+        }
+    });
+
+    // ფოკუსის შენარჩუნება
+    document.addEventListener("click", () => inputField.focus());
+
+    function handleGame() {
+        const val = parseInt(inputField.value);
+
+        if (!gameStarted) {
+            // თამაშის დაწყება
+            if (isNaN(val) || val <= 0) {
+                resultDisplay.style.color = "red";
+                resultDisplay.innerText = "❌ ჩაწერეთ დადებითი რიცხვი!";
+                return;
+            }
+            maxRange = val;
+            randomNumber = Math.floor(Math.random() * (maxRange + 1));
+            gameStarted = true;
+            guesses = 0;
+            
+            messageDisplay.innerText = "გამოიცანით რიცხვი 0-დან " + maxRange + "-მდე:";
+            resultDisplay.style.color = "#4a00e0";
+            resultDisplay.innerText = "🚀 თამაში დაიწყო!";
+            statsDisplay.innerText = "";
+            inputField.placeholder = "თქვენი ვარაუდი...";
+        } else {
+            // გამოცნობის ლოგიკა
+            if (isNaN(val)) return;
+            
+            guesses++;
+            if (val === randomNumber) {
+                resultDisplay.style.color = "#2ecc71";
+                resultDisplay.innerText = "🎉 გილოცავთ! სწორია!";
+                statsDisplay.innerHTML = "🏆 დაგჭირდათ <b>" + guesses + "</b> მცდელობა.<br>ახალი თამაშისთვის შეიყვანეთ ზღვარი.";
+                gameStarted = false;
+                messageDisplay.innerText = "შეიყვანეთ მაქსიმალური ზღვარი:";
+                inputField.placeholder = "მაგ: 100";
+            } else if (val > randomNumber) {
+                resultDisplay.style.color = "#e67e22";
+                resultDisplay.innerText = "თქვენი რიცხვი მეტია! ↓";
+            } else {
+                resultDisplay.style.color = "#e67e22";
+                resultDisplay.innerText = "თქვენი რიცხვი ნაკლებია! ↑";
+            }
+        }
+        
+        inputField.value = "";
+        inputField.focus();
+    }
+</script>
+
+</body>
+</html>
